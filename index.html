@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Tigger Keyboard v3.3</title>
+<style>
+:root{
+  --bg:#07070e;--card:#0f0f1c;--border:#1e1e34;
+  --acc:#7c5cfc;--acc2:#fc5c9c;
+  --txt:#e0e0f0;--sub:#565680;
+  --ok:#3cfca0;--err:#fc5c5c;--warn:#fcb03c;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;overflow-x:hidden;}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 12px 60px;}
+.logo{font-size:1.55rem;font-weight:800;
+  background:linear-gradient(135deg,var(--acc),var(--acc2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.ver{color:var(--sub);font-size:.75rem;margin-bottom:18px;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);
+  padding:15px;width:100%;max-width:500px;margin-bottom:11px;}
+.lbl{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sub);margin-bottom:11px;}
+
+/* status */
+.row{display:flex;align-items:center;gap:9px;margin-bottom:11px;}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--sub);flex-shrink:0;transition:all .3s;}
+.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok);}
+.dot.wait{background:var(--warn);animation:p 1s infinite;}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* buttons */
+.btn{display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:10px 16px;border-radius:10px;border:none;cursor:pointer;
+  font-size:.88rem;font-weight:700;transition:all .18s;width:100%;}
+.bp{background:linear-gradient(135deg,var(--acc),#4a2ecc);color:#fff;}
+.bp:hover{opacity:.85;} .bp:disabled{opacity:.35;cursor:not-allowed;}
+.bd{background:#1a0810;color:var(--err);border:1px solid var(--err);margin-top:7px;}
+.bd:hover{background:var(--err);color:#fff;}
+.boff{background:#111120;color:var(--sub);border:1px solid var(--border);margin-top:7px;}
+.boff:hover{background:#1e1e38;color:var(--txt);}
+.bgame{background:linear-gradient(135deg,#1a3020,#0f0f1c);color:var(--ok);
+  border:1px solid var(--ok);margin-top:7px;}
+.bgame:hover{background:var(--ok);color:#000;}
+
+/* preview */
+.prev{display:flex;gap:5px;justify-content:center;padding:8px 0 22px;flex-wrap:wrap;}
+.led{width:32px;height:32px;border-radius:50%;background:#0d0d1a;
+  border:2px solid #1e1e34;transition:background .08s,box-shadow .08s;position:relative;flex-shrink:0;}
+.led.lit{border-color:transparent;}
+.led .n{position:absolute;bottom:-16px;left:50%;transform:translateX(-50%);
+  font-size:.58rem;color:var(--sub);}
+
+/* mode grid */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.mc{background:#0b0b18;border:2px solid var(--border);border-radius:11px;
+  padding:11px 9px;cursor:pointer;transition:all .18s;color:var(--txt);text-align:left;}
+.mc:hover{border-color:var(--acc);background:#121230;}
+.mc.active{border-color:var(--acc);background:linear-gradient(135deg,#18103a,#0b0b18);
+  box-shadow:0 0 14px rgba(124,92,252,.35);}
+.mc.game-mode{border-color:#1a4020;}
+.mc.game-mode.active{border-color:var(--ok);background:linear-gradient(135deg,#0a2518,#0b0b18);
+  box-shadow:0 0 14px rgba(60,252,160,.35);}
+.mi{font-size:1.3rem;margin-bottom:4px;}
+.mn{font-weight:700;font-size:.82rem;}
+.md{color:var(--sub);font-size:.7rem;margin-top:2px;}
+
+/* color */
+.crow{display:flex;align-items:center;gap:11px;margin-bottom:8px;}
+input[type=color]{width:52px;height:40px;border-radius:8px;
+  border:2px solid var(--border);background:none;cursor:pointer;padding:2px;}
+.chex{font-size:.82rem;color:var(--sub);}
+.cinfo{font-size:.72rem;color:var(--sub);
+  background:#0b0b18;padding:7px 10px;border-radius:8px;border:1px solid var(--border);}
+
+/* sliders */
+.sgroup{display:flex;flex-direction:column;gap:13px;}
+.srow{display:grid;grid-template-columns:90px 1fr 38px;align-items:center;gap:9px;}
+.slbl{font-size:.8rem;color:var(--sub);}
+input[type=range]{accent-color:var(--acc);width:100%;cursor:pointer;height:5px;}
+.sval{font-size:.83rem;font-weight:700;text-align:right;}
+
+/* GAME panel */
+#game-panel{display:none;}
+.game-info{display:flex;gap:10px;justify-content:space-between;margin-bottom:12px;}
+.game-stat{background:#0b0b18;border:1px solid var(--border);border-radius:10px;
+  padding:10px;flex:1;text-align:center;}
+.game-stat .val{font-size:1.6rem;font-weight:800;color:var(--ok);}
+.game-stat .lbl2{font-size:.68rem;color:var(--sub);margin-top:2px;}
+.game-leds{display:flex;gap:6px;justify-content:center;padding:10px 0 24px;flex-wrap:wrap;}
+.game-led{width:42px;height:42px;border-radius:50%;background:#0d0d1a;
+  border:2px solid #1e1e34;transition:all .1s;position:relative;cursor:pointer;flex-shrink:0;}
+.game-led.lit{border-color:transparent;transform:scale(1.12);}
+.game-led .gn{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);
+  font-size:.6rem;color:var(--sub);}
+.level-row{display:grid;grid-template-columns:80px 1fr 30px;align-items:center;gap:8px;margin-bottom:10px;}
+.level-lbl{font-size:.8rem;color:var(--sub);}
+input[type=range].level-sl{accent-color:var(--ok);}
+.level-val{font-size:.85rem;font-weight:700;color:var(--ok);text-align:right;}
+.game-msg{text-align:center;font-size:.9rem;font-weight:700;color:var(--warn);
+  min-height:24px;margin-top:4px;}
+
+/* log */
+.log{background:#040410;border-radius:8px;padding:7px 10px;
+  font-size:.7rem;color:var(--sub);font-family:monospace;height:64px;overflow-y:auto;
+  border:1px solid var(--border);}
+.log .ok{color:var(--ok)}.log .err{color:var(--err)}.log .inf{color:var(--acc)}
+
+.nos{background:#180808;border:1px solid var(--err);border-radius:var(--r);
+  padding:20px;text-align:center;max-width:500px;display:none;font-size:.85rem;color:var(--sub);}
+</style>
+</head>
+<body>
+
+<div class="logo">⌨️ Tigger Keyboard</div>
+<div class="ver">LED Controller v3.3</div>
+
+<div class="nos" id="nos">
+  <p style="font-size:1.05rem;color:var(--txt);margin-bottom:7px">⚠️ Web Bluetooth ไม่รองรับ</p>
+  Chrome (Desktop/Android) หรือ <b>Bluefy</b> สำหรับ iOS
+</div>
+
+<div id="app" style="width:100%;max-width:500px">
+
+  <!-- Connect -->
+  <div class="card">
+    <div class="lbl">การเชื่อมต่อ</div>
+    <div class="row"><div class="dot" id="dot"></div><span id="stxt">ยังไม่ได้เชื่อมต่อ</span></div>
+    <button class="btn bp" id="btnC" onclick="connectBLE()">🔗 เชื่อมต่อ Bluetooth</button>
+    <button class="btn bd" id="btnD" onclick="disconnectBLE()" style="display:none">✕ ตัดการเชื่อมต่อ</button>
+    <button class="btn boff" onclick="sendOff()">🌑 ปิดไฟ LED ทั้งหมด</button>
+  </div>
+
+  <!-- Preview -->
+  <div class="card">
+    <div class="lbl">LED Preview (1–9 ตกแต่ง · 10 สถานะ)</div>
+    <div class="prev" id="prev"></div>
+  </div>
+
+  <!-- Modes -->
+  <div class="card">
+    <div class="lbl">โหมด: <span id="mbadge" style="color:var(--acc)"></span></div>
+    <div class="mgrid" id="mgrid"></div>
+  </div>
+
+  <!-- Color — ใช้กับโหมดที่มีสีเดียว (Breathing, Static Color, Game) -->
+  <div class="card">
+    <div class="lbl">สี (ใช้กับโหมดที่มีสีเดียว + เกม)</div>
+    <div class="crow">
+      <input type="color" id="cpick" value="#0064ff" oninput="onColor()">
+      <span class="chex" id="chex">#0064ff</span>
+    </div>
+    <div class="cinfo" id="cinfo">เลือกสีสำหรับโหมดปัจจุบัน</div>
+  </div>
+
+  <!-- Sliders -->
+  <div class="card">
+    <div class="lbl">ปรับค่า (Real-time ไม่มีดีเลย์)</div>
+    <div class="sgroup">
+      <div class="srow">
+        <span class="slbl">🔆 ความสว่าง</span>
+        <input type="range" id="slB" min="1" max="100" value="60" oninput="onBright(this.value)">
+        <span class="sval" id="vB">60</span>
+      </div>
+      <div class="srow">
+        <span class="slbl">⚡ ความเร็ว</span>
+        <input type="range" id="slS" min="1" max="100" value="50" oninput="onSpeed(this.value)">
+        <span class="sval" id="vS">50</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME Panel -->
+  <div class="card" id="game-panel">
+    <div class="lbl">🎮 Whack-a-LED — กดปุ่มที่ไฟติดให้ทัน!</div>
+
+    <div class="level-row">
+      <span class="level-lbl">🎯 ความยาก</span>
+      <input type="range" class="level-sl" id="slL" min="1" max="10" value="5" oninput="onLevel(this.value)">
+      <span class="level-val" id="vL">5</span>
+    </div>
+
+    <div class="game-info">
+      <div class="game-stat"><div class="val" id="g-score">0</div><div class="lbl2">คะแนน ✅</div></div>
+      <div class="game-stat"><div class="val" id="g-miss" style="color:var(--err)">0</div><div class="lbl2">พลาด ❌</div></div>
+      <div class="game-stat"><div class="val" id="g-acc" style="color:var(--warn)">-</div><div class="lbl2">แม่นยำ</div></div>
+    </div>
+
+    <div class="game-leds" id="game-leds"></div>
+    <div class="game-msg" id="gmsg">กดปุ่มบนคีย์บอร์ดเมื่อไฟดวงนั้นติด!</div>
+
+    <button class="btn bgame" onclick="resetGame()">🔄 รีเซ็ตคะแนน</button>
+  </div>
+
+  <!-- Log -->
+  <div class="card">
+    <div class="lbl">Log</div>
+    <div class="log" id="log"></div>
+  </div>
+
+</div>
+
+<script>
+// ── โหมด (ต้องตรง firmware) ─────────────────────────────
+const MODES=[
+  {icon:'🌑',name:'OFF',             desc:'ดับทั้งหมด',            color:false,game:false},
+  {icon:'🌬️',name:'Breathing',       desc:'หายใจ (เลือกสีได้)',     color:true, game:false},
+  {icon:'🎨',name:'Color Breath',    desc:'หายใจ→เปลี่ยนสีทุกรอบ', color:false,game:false},
+  {icon:'🌈',name:'Rainbow Sync',    desc:'9 ดวงไล่รุ้งพร้อมกัน',  color:false,game:false},
+  {icon:'🌊',name:'Rainbow Wave',    desc:'คลื่นรุ้งแต่ละดวงต่างกัน',color:false,game:false},
+  {icon:'✨',name:'Key Glow',        desc:'กดปุ่มไหน ดวงนั้นวาบ→จาง',color:false,game:false},
+  {icon:'💫',name:'Sparkle',         desc:'ดาวระยิบระยับสุ่ม',     color:false,game:false},
+  {icon:'🚗',name:'Knight Rider',    desc:'ไฟวิ่งซ้าย-ขวา',        color:false,game:false},
+  {icon:'⬜',name:'Static Color',    desc:'ติดนิ่ง (เลือกสีได้)',   color:true, game:false},
+  {icon:'🔥',name:'Fire',            desc:'ไฟเปลวเพลิง',            color:false,game:false},
+  {icon:'☄️',name:'Meteor',          desc:'อุกกาบาต tail จาง',      color:false,game:false},
+  {icon:'🌟',name:'Twinkle',         desc:'กระพริบนุ่ม หลายสี',     color:false,game:false},
+  {icon:'🖌️',name:'Color Wipe',      desc:'ปัดสีทีละดวง',           color:false,game:false},
+  {icon:'🌠',name:'Comet',           desc:'ดาวหางไล่สีวิ่ง',        color:false,game:false},
+  {icon:'〰️',name:'Pulse Wave',      desc:'คลื่นกระจายจากกลาง',    color:false,game:false},
+  {icon:'🌦️',name:'Rainbow Breath',  desc:'รุ้ง+หายใจพร้อมกัน',    color:false,game:false},
+  {icon:'🫧',name:'Lava Lamp',       desc:'blobs ลอยช้า เปลี่ยนสี', color:false,game:false},
+  {icon:'⛈️',name:'Thunderstorm',    desc:'ฟ้าแลบสุ่ม',             color:false,game:false},
+  {icon:'🌌',name:'Aurora',          desc:'คลื่นเหนือขั้วโลก',      color:false,game:false},
+  {icon:'🎮',name:'Whack-a-LED',     desc:'เกม! กดปุ่มที่ไฟติด ไม่ส่ง HID',color:true,game:true},
+];
+
+// โหมดที่ color picker ส่งผลต่อสีจริง
+const COLOR_MODES=[1,8,19];
+
+let curMode=1, curBright=60, curSpeed=50, curLevel=5;
+let device=null, txChar=null;
+let animId=null;
+let t=0,hue=0,bVal=0,bDir=1,cbcHue=0;
+let kPos=0,kDir=1,mPos=0,mDir=1,cPos=0,cDir=1,phase=0;
+let glows=Array(9).fill(0).map(()=>({b:0,r:255,g:255,gb:255}));
+let spk=Array(9).fill(0).map(()=>({b:0}));
+let tw=Array(9).fill(0).map((_,i)=>({b:Math.random(),d:Math.random()>.5?.015:-.015}));
+let wipePos=0,wipeHue=0;
+let lava=Array(4).fill(0).map((_,i)=>({pos:i*2.5,spd:.015*(Math.random()>.5?1:-1),h:Math.random()*360}));
+let thunder=Array(9).fill(0).map(()=>({b:0}));
+let thunderNext=Date.now()+1000;
+let aurora=Array(9).fill(0).map((_,i)=>({phase:i*.7}));
+
+// ─── GAME state ─────────────────────────────────────────
+let gScore=0, gMiss=0, gLit=-1;
+let gameRunning=false;
+
+// ── Build UI ────────────────────────────────────────────
+function buildLeds(){
+  const c=document.getElementById('prev');c.innerHTML='';
+  for(let i=0;i<10;i++){
+    const d=document.createElement('div');d.className='led';d.id='led'+i;
+    const n=document.createElement('div');n.className='n';n.textContent=i+1;
+    d.appendChild(n);c.appendChild(d);
+  }
+}
+function buildGameLeds(){
+  const c=document.getElementById('game-leds');c.innerHTML='';
+  for(let i=0;i<9;i++){
+    const d=document.createElement('div');d.className='game-led';d.id='gled'+i;
+    const n=document.createElement('div');n.className='gn';n.textContent=i+1;
+    d.appendChild(n);c.appendChild(d);
+  }
+}
+function buildModes(){
+  const g=document.getElementById('mgrid');g.innerHTML='';
+  MODES.forEach((m,i)=>{
+    const b=document.createElement('div');
+    let cls='mc'+(m.game?' game-mode':'')+(i===curMode?' active':'');
+    b.className=cls;b.id='mc'+i;
+    b.innerHTML=`<div class="mi">${m.icon}</div><div class="mn">${m.name}</div><div class="md">${m.desc}</div>`;
+    b.onclick=()=>selectMode(i);
+    g.appendChild(b);
+  });
+  updateBadge();
+}
+function updateBadge(){
+  document.getElementById('mbadge').textContent=MODES[curMode].icon+' '+MODES[curMode].name;
+  const inColor=COLOR_MODES.includes(curMode);
+  document.getElementById('cinfo').textContent=
+    inColor
+      ? (curMode===19?'✅ สีนี้คือสีไฟเกม':'✅ โหมดนี้รองรับการเลือกสี')
+      : 'ℹ️ โหมดนี้ใช้สีอัตโนมัติ';
+  document.getElementById('game-panel').style.display=(curMode===19)?'block':'none';
+}
+function highlightMode(m){
+  curMode=m;
+  document.querySelectorAll('.mc').forEach((c,i)=>{
+    c.classList.toggle('active',i===m);
+  });
+  updateBadge();
+  // อัปเดตสีใน preview ให้ตรง
+  if(m===19){ gScore=0;gMiss=0;gLit=-1;updGameStats(); }
+}
+function selectMode(m){
+  highlightMode(m); sendCmd('MODE:'+m);
+  log('โหมด: '+MODES[m].name,'inf');
+}
+
+// ── BLE ─────────────────────────────────────────────────
+const SVC='6e400001-b5a3-f393-e0a9-e50e24dcca9e';
+const TXC='6e400002-b5a3-f393-e0a9-e50e24dcca9e';
+const RXC='6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+
+async function connectBLE(){
+  if(!navigator.bluetooth){document.getElementById('nos').style.display='block';return;}
+  setSt('wait','กำลังค้นหา...');
+  try{
+    device=await navigator.bluetooth.requestDevice({
+      filters:[{name:'Tigger Keyboard'}],optionalServices:[SVC]});
+    device.addEventListener('gattserverdisconnected',onDisc);
+    setSt('wait','กำลังเชื่อมต่อ...');
+    const sv=await device.gatt.connect();
+    const svc=await sv.getPrimaryService(SVC);
+    txChar=await svc.getCharacteristic(TXC);
+    const rx=await svc.getCharacteristic(RXC);
+    await rx.startNotifications();
+    rx.addEventListener('characteristicvaluechanged',onRx);
+    setSt('on','เชื่อมต่อ: '+device.name);
+    document.getElementById('btnC').style.display='none';
+    document.getElementById('btnD').style.display='block';
+    log('เชื่อมต่อสำเร็จ!','ok');
+    await sendCmd('GET');
+  }catch(e){setSt('','ยังไม่ได้เชื่อมต่อ');log('Error: '+e.message,'err');}
+}
+function disconnectBLE(){device&&device.gatt.connected&&device.gatt.disconnect();}
+function onDisc(){
+  setSt('','ยกเลิกการเชื่อมต่อ');
+  document.getElementById('btnC').style.display='block';
+  document.getElementById('btnD').style.display='none';
+  log('ตัดการเชื่อมต่อ','err');
+}
+function onRx(e){
+  const msg=new TextDecoder().decode(e.target.value).trim();
+  log('← '+msg,'inf');
+  if(msg.startsWith('STATE:')){
+    const p=msg.substring(6).split(',');
+    if(p.length>=6){
+      highlightMode(parseInt(p[0]));
+      const b=parseInt(p[1]),s=parseInt(p[2]);
+      curBright=b;curSpeed=s;
+      document.getElementById('slB').value=b;document.getElementById('vB').textContent=b;
+      document.getElementById('slS').value=s;document.getElementById('vS').textContent=s;
+      const r=parseInt(p[3]),g=parseInt(p[4]),bv=parseInt(p[5]);
+      const hex='#'+[r,g,bv].map(x=>x.toString(16).padStart(2,'0')).join('');
+      document.getElementById('cpick').value=hex;
+      document.getElementById('chex').textContent=hex;
+      if(p[6]) { curLevel=parseInt(p[6]);document.getElementById('slL').value=curLevel;document.getElementById('vL').textContent=curLevel; }
+    }
+  } else if(msg.startsWith('GAME:')){
+    const rest=msg.substring(5);
+    if(rest.startsWith('HIT,')){
+      const[,sc,ms]=rest.split(',');gScore=parseInt(sc);gMiss=parseInt(ms);
+      setGameLed(gLit,false);gLit=-1;updGameStats();
+      flashMsg('✅ ถูกต้อง! +1',false);
+    } else if(rest.startsWith('MISS,')){
+      const[,sc,ms]=rest.split(',');gScore=parseInt(sc);gMiss=parseInt(ms);
+      if(gLit>=0){setGameLed(gLit,false,'255,0,0');setTimeout(()=>setGameLed(gLit,false),150);gLit=-1;}
+      updGameStats();flashMsg('❌ พลาด!',true);
+    } else if(rest.startsWith('LIT,')){
+      const idx=parseInt(rest.split(',')[1]);
+      if(gLit>=0) setGameLed(gLit,false);
+      gLit=idx;setGameLed(idx,true);
+    }
+  }
+}
+async function sendCmd(cmd){
+  if(!txChar) return;
+  const data=new TextEncoder().encode(cmd+'\n');
+  try{ await txChar.writeValueWithoutResponse(data); }
+  catch{ try{ await txChar.writeValue(data); }catch{} }
+}
+function sendOff(){highlightMode(0);sendCmd('OFF');log('ปิดไฟ','inf');}
+function onBright(v){ curBright=parseInt(v);document.getElementById('vB').textContent=v;sendCmd('BRIGHT:'+v); }
+function onSpeed(v){ curSpeed=parseInt(v);document.getElementById('vS').textContent=v;sendCmd('SPEED:'+v); }
+function onLevel(v){ curLevel=parseInt(v);document.getElementById('vL').textContent=v;sendCmd('GAMELEVEL:'+v); }
+function onColor(){
+  const h=document.getElementById('cpick').value;
+  document.getElementById('chex').textContent=h;
+  const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
+  sendCmd(`COLOR:${r},${g},${b}`);
+}
+function resetGame(){ gScore=0;gMiss=0;gLit=-1;updGameStats();sendCmd('GAMELEVEL:'+curLevel); }
+
+// ── Game UI helpers ──────────────────────────────────────
+function setGameLed(i,on,rgb){
+  const el=document.getElementById('gled'+i);if(!el)return;
+  if(on){
+    const h=document.getElementById('cpick').value;
+    const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);
+    el.style.background=`rgb(${r},${g},${b})`;
+    el.style.boxShadow=`0 0 14px rgb(${r},${g},${b})`;
+    el.classList.add('lit');
+  } else if(rgb){
+    el.style.background=`rgb(${rgb})`;el.classList.add('lit');
+    el.style.boxShadow=`0 0 8px rgb(${rgb})`;
+  } else {
+    el.style.background='#0d0d1a';el.style.boxShadow='none';el.classList.remove('lit');
+  }
+}
+function updGameStats(){
+  document.getElementById('g-score').textContent=gScore;
+  document.getElementById('g-miss').textContent=gMiss;
+  const total=gScore+gMiss;
+  document.getElementById('g-acc').textContent=total>0?Math.round(gScore/total*100)+'%':'-';
+}
+let msgTimer=null;
+function flashMsg(txt,isErr){
+  const el=document.getElementById('gmsg');
+  el.textContent=txt;el.style.color=isErr?'var(--err)':'var(--ok)';
+  clearTimeout(msgTimer);msgTimer=setTimeout(()=>{el.textContent='';},1200);
+}
+
+// ── Preview Animation ────────────────────────────────────
+function startAnim(){cancelAnimationFrame(animId);(function f(){animId=requestAnimationFrame(f);t++;drawAnim();})();}
+
+function spd(){ return .002+(curSpeed-1)*.018/99; }
+function hstp(){ return 50+(curSpeed-1)*700/99; }
+function userRGB(){
+  const h=document.getElementById('cpick').value;
+  return[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+}
+
+function drawAnim(){
+  const br=curBright/100;
+  if(curMode===19) return; // game panel handles its own display
+
+  switch(curMode){
+    case 0: for(let i=0;i<9;i++) px(i,0,0,0); break;
+    case 1:{ // Breathing
+      bVal+=bDir*spd();if(bVal>=1){bVal=1;bDir=-1;}if(bVal<=0){bVal=0;bDir=1;}
+      const[r,g,b]=userRGB();for(let i=0;i<9;i++) px(i,r*bVal*br,g*bVal*br,b*bVal*br);break;
+    }
+    case 2:{ // Color Breath Cycle
+      bVal+=bDir*spd();if(bVal>=1){bVal=1;bDir=-1;}if(bVal<=0){bVal=0;bDir=1;cbcHue=(cbcHue+30)%360;}
+      const[r,g,b]=hsv(cbcHue/360,1,bVal*br);for(let i=0;i<9;i++) px(i,r,g,b);break;
+    }
+    case 3:{ hue=(hue+hstp()/800)%360;const[r,g,b]=hsv(hue/360,1,br);for(let i=0;i<9;i++) px(i,r,g,b);break; }
+    case 4:{ hue=(hue+hstp()/800)%360;for(let i=0;i<9;i++){const[r,g,b]=hsv(((hue+i*40)%360)/360,1,br);px(i,r,g,b);}break; }
+    case 5:{ // Key Glow ★ fix: demo แสดงสุ่ม แต่ในอุปกรณ์จริงปุ่มตรงดวง
+      const fd=.012+(curSpeed-1)*.038/99;
+      for(let i=0;i<9;i++){glows[i].b=Math.max(0,glows[i].b-fd);const c=glows[i].b*br;px(i,glows[i].r*c,glows[i].g*c,glows[i].gb*c);}
+      if(t%45===0){const i=Math.floor(Math.random()*9);glows[i]={b:1,r:Math.random()*200+55,g:Math.random()*200+55,gb:Math.random()*200+55};}
+      break;
+    }
+    case 6:{ const sp2=5+(curSpeed-1)*20/99;if(Math.random()*100<sp2){const i=Math.floor(Math.random()*9);spk[i].b=1;}
+      const fd=.025+(curSpeed-1)*.05/99;for(let i=0;i<9;i++){spk[i].b=Math.max(0,spk[i].b-fd);const c=spk[i].b*255*br;px(i,c,c,c);}break; }
+    case 7:{ if(t%(Math.max(1,Math.round(12-curSpeed/9)))===0){
+        for(let i=0;i<9;i++) px(i,0,0,0);
+        px(kPos,255*br,20*br,0);if(kPos>0)px(kPos-1,80*br,6*br,0);if(kPos<8)px(kPos+1,80*br,6*br,0);
+        kPos+=kDir;if(kPos>=9){kPos=7;kDir=-1;}if(kPos<0){kPos=1;kDir=1;}
+      }break;
+    }
+    case 8:{ const[r,g,b]=userRGB();for(let i=0;i<9;i++) px(i,r*br,g*br,b*br);break; }
+    case 9:{ for(let i=0;i<9;i++){const f=(.5+Math.random()*.5)*br;px(i,220*f,Math.random()*55*f,0);}break; }
+    case 10:{ // Meteor
+      const ms=.05+(curSpeed-1)*.35/99;
+      for(let i=0;i<9;i++){const el=document.getElementById('led'+i);if(!el)continue;
+        const s=el.style.background||'';const m2=s.match(/\d+/g);if(m2)px(i,m2[0]*.55,m2[1]*.55,m2[2]*.55);}
+      const mp=Math.round(mPos);if(mp>=0&&mp<9)px(mp,160*br,210*br,255*br);
+      if(mp-1>=0)px(mp-1,60*br,100*br,200*br);
+      mPos+=ms*mDir;if(mPos>=9.5){mPos=9;mDir=-1;}if(mPos<-.5){mPos=0;mDir=1;}break;
+    }
+    case 11:{ hue=(hue+.3)%360;
+      for(let i=0;i<9;i++){tw[i].b+=tw[i].d*spd()*3;
+        if(tw[i].b>=1){tw[i].b=1;tw[i].d=-Math.abs(tw[i].d);}
+        if(tw[i].b<=.04){tw[i].b=.04;tw[i].d=Math.abs(tw[i].d);}
+        const[r,g,b]=hsv(((hue+i*40)%360)/360,1,tw[i].b*br);px(i,r,g,b);}break;
+    }
+    case 12:{ if(t%(Math.max(1,Math.round(20-curSpeed/5)))===0){
+        const[r,g,b]=hsv(wipeHue/360,1,br);px(wipePos,r,g,b);
+        wipePos++;if(wipePos>=9){wipePos=0;wipeHue=(wipeHue+30)%360;for(let i=0;i<9;i++)px(i,0,0,0);}
+      }break;
+    }
+    case 13:{ hue=(hue+hstp()/800)%360;
+      for(let i=0;i<9;i++){const el=document.getElementById('led'+i);if(!el)continue;
+        const s=el.style.background||'';const m2=s.match(/\d+/g);if(m2)px(i,m2[0]*.7,m2[1]*.7,m2[2]*.7);}
+      const[r,g,b]=hsv(hue/360,1,br);const cp=Math.round(cPos);if(cp>=0&&cp<9)px(cp,r,g,b);
+      const cs=.04+(curSpeed-1)*.3/99;cPos+=cs*cDir;if(cPos>=9.5){cPos=9;cDir=-1;}if(cPos<-.5){cPos=0;cDir=1;}break;
+    }
+    case 14:{ phase+=.05+(curSpeed-1)*.15/99;if(phase>Math.PI*2)phase-=Math.PI*2;
+      hue=(hue+hstp()/1600)%360;
+      for(let i=0;i<9;i++){const v=(Math.sin(phase-Math.abs(i-4)*.8)+1)/2;const[r,g,b]=hsv(((hue+i*40)%360)/360,1,v*br);px(i,r,g,b);}break;
+    }
+    case 15:{ bVal+=bDir*spd();if(bVal>=1){bVal=1;bDir=-1;}if(bVal<=0){bVal=0;bDir=1;}
+      hue=(hue+hstp()/1200)%360;
+      for(let i=0;i<9;i++){const[r,g,b]=hsv(((hue+i*40)%360)/360,1,bVal*br);px(i,r,g,b);}break;
+    }
+    case 16:{ // Lava Lamp
+      const ls=.003+(curSpeed-1)*.012/99;
+      for(let j=0;j<4;j++){lava[j].pos+=lava[j].spd*(ls/.003);if(lava[j].pos>=9.5||lava[j].pos<-.5)lava[j].spd*=-1;}
+      for(let i=0;i<9;i++) px(i,0,0,0);
+      for(let j=0;j<4;j++){
+        lava[j].h=(lava[j].h+.05)%360;
+        for(let i=0;i<9;i++){
+          const dist=Math.abs(i-lava[j].pos),v=Math.max(0,1-dist*.8);
+          const[r,g,b]=hsv(lava[j].h/360,1,v*br);
+          const el=document.getElementById('led'+i);if(!el)continue;
+          const s=el.style.background||'';const m2=s.match(/\d+/g)||[0,0,0];
+          px(i,Math.min(255,+m2[0]+r),Math.min(255,+m2[1]+g),Math.min(255,+m2[2]+b));
+        }
+      }break;
+    }
+    case 17:{ // Thunderstorm
+      for(let i=0;i<9;i++){
+        thunder[i].b=Math.max(0,thunder[i].b-.06);
+        const c=thunder[i].b*255*br;px(i,c,c,c+(c>>1));
+      }
+      if(Date.now()>=thunderNext){const n=1+Math.floor(Math.random()*3);
+        for(let k=0;k<n;k++){const i=Math.floor(Math.random()*9);thunder[i].b=1;}
+        thunderNext=Date.now()+200+Math.random()*(2000-(curSpeed-1)*18);
+      }break;
+    }
+    case 18:{ // Aurora
+      hue=(hue+hstp()/6400)%360;const as=.02+(curSpeed-1)*.08/99;
+      for(let i=0;i<9;i++){aurora[i].phase+=as;
+        const v=(Math.sin(aurora[i].phase)+1)/2;const[r,g,b]=hsv(((hue*360+i*20)%360)/360,1,v*br);px(i,r,g,b);}break;
+    }
+  }
+  // status LED preview (ดวง 10)
+  const sp2=.4+Math.sin(t*.04)*.3;
+  setLed(9,0,0,sp2*60);
+}
+
+function px(i,r,g,b){setLed(i,Math.min(255,r),Math.min(255,g),Math.min(255,b));}
+function setLed(i,r,g,b){
+  const el=document.getElementById('led'+i);if(!el)return;
+  r=Math.round(r);g=Math.round(g);b=Math.round(b);
+  el.style.background=`rgb(${r},${g},${b})`;
+  const avg=(r+g+b)/3;
+  if(avg>7){el.classList.add('lit');el.style.boxShadow=`0 0 ${5+avg/25}px rgb(${r},${g},${b})`;}
+  else{el.classList.remove('lit');el.style.boxShadow='none';el.style.background='#0d0d1a';}
+}
+function hsv(h,s,v){
+  const i=Math.floor(h*6),f=h*6-i,p=v*(1-s),q=v*(1-f*s),tv=v*(1-(1-f)*s);
+  let r,g,b;switch(i%6){
+    case 0:r=v;g=tv;b=p;break;case 1:r=q;g=v;b=p;break;
+    case 2:r=p;g=v;b=tv;break;case 3:r=p;g=q;b=v;break;
+    case 4:r=tv;g=p;b=v;break;case 5:r=v;g=p;b=q;break;
+  }
+  return[r*255,g*255,b*255];
+}
+
+function setSt(cls,txt){
+  const d=document.getElementById('dot');d.className='dot'+(cls?' '+cls:'');
+  document.getElementById('stxt').textContent=txt;
+}
+function log(msg,cls=''){
+  const el=document.getElementById('log');
+  const ts=new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  el.innerHTML+=`<div class="${cls}">[${ts}] ${msg}</div>`;
+  el.scrollTop=el.scrollHeight;
+  const lines=el.querySelectorAll('div');if(lines.length>40)lines[0].remove();
+}
+
+if(!navigator.bluetooth) document.getElementById('nos').style.display='block';
+buildLeds(); buildGameLeds(); buildModes(); startAnim();
+</script>
+</body>
+</html>
